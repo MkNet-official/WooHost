@@ -1,0 +1,8 @@
+node_modules/
+.dev.vars
+.env
+origin/.env
+.wrangler/
+dist/
+*.log
+.DS_Store

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WooHost cPanel — پیش‌نمایش</title><style>
+:root{--bg:#020617;--panel:#0f172a;--card:#111c33;--border:#1e293b;--text:#e2e8f0;--muted:#94a3b8;--blue:#0284c7;--blue2:#38bdf8;--green:#22c55e;--red:#ef4444;--purple:#a78bfa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,'Segoe UI',Tahoma,sans-serif;font-size:14px;line-height:1.6}
+a{color:var(--blue2);text-decoration:none}
+button,input,select,textarea{font:inherit}
+.app{display:flex;min-height:100vh}
+.side{width:255px;flex-shrink:0;background:var(--panel);border-left:1px solid var(--border);padding:1.1rem;display:flex;flex-direction:column;gap:.9rem}
+.brand{font-size:1.3rem;font-weight:800;background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;color:transparent}
+.brand small{display:block;font-size:.68rem;color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:400}
+.section-title{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:.3rem 0}
+.site-list{display:flex;flex-direction:column;gap:.3rem;max-height:26vh;overflow:auto}
+.site-item{padding:.55rem .65rem;border-radius:9px;border:1px solid transparent;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:.45rem}
+.site-item:hover{background:#1e293b}
+.site-item.active{background:#0c4a6e55;border-color:#0369a1}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.dot.on{background:var(--green);box-shadow:0 0 8px var(--green)}
+.nav{display:flex;flex-direction:column;gap:.15rem;overflow:auto}
+.nav button{display:flex;align-items:center;gap:.6rem;background:none;border:0;color:var(--muted);text-align:right;padding:.5rem .7rem;border-radius:9px;cursor:pointer;width:100%;font-size:.88rem}
+.nav button:hover{background:#1e293b;color:var(--text)}
+.nav button.active{background:#0c4a6e55;color:var(--blue2);font-weight:600}
+.side-foot{margin-top:auto;font-size:.72rem;color:var(--muted);border-top:1px solid var(--border);padding-top:.7rem}
+.main{flex:1;min-width:0;padding:1.4rem 1.8rem;max-width:1220px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1.2rem;flex-wrap:wrap}
+h1{margin:0;font-size:1.35rem}h2{margin:0 0 .8rem;font-size:1.05rem}h3{margin:1rem 0 .5rem;font-size:.95rem}
+.sub{color:var(--muted);font-size:.83rem}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:.5rem .95rem;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.btn:hover{background:#0369a1}
+.btn.sec{background:#1e293b;color:var(--text);border:1px solid #334155}
+.btn.sec:hover{background:#334155}
+.btn.danger{background:#7f1d1d;color:#fecaca}
+.btn.sm{padding:.32rem .65rem;font-size:.79rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.85rem;margin-bottom:1.1rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.95rem}
+.card .k{color:var(--muted);font-size:.76rem}
+.card .v{font-size:1.2rem;font-weight:700;margin-top:.2rem;word-break:break-all}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.15rem;margin-bottom:1.1rem}
+.row{display:flex;gap:.55rem;align-items:center;flex-wrap:wrap;margin-bottom:.7rem}
+.row:last-child{margin-bottom:0}
+label{display:block;font-size:.8rem;color:var(--muted);margin:.6rem 0 .3rem}
+input,select,textarea{width:100%;background:#020617;border:1px solid #334155;border-radius:9px;padding:.55rem .75rem;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue2)}
+input[type=checkbox]{width:auto;accent-color:var(--blue)}
+textarea{font-family:ui-monospace,monospace;font-size:.83rem;dir:ltr;text-align:left}
+pre{background:#020617;border:1px solid var(--border);border-radius:9px;padding:.85rem;overflow:auto;max-height:400px;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:.8rem;white-space:pre-wrap;word-break:break-word;color:#cbd5e1}
+table{width:100%;border-collapse:collapse;font-size:.83rem}
+th,td{text-align:right;padding:.48rem .6rem;border-bottom:1px solid var(--border);vertical-align:middle}
+th{color:var(--muted);font-weight:600;font-size:.76rem}
+tr:hover td{background:#1e293b55}
+.badge{display:inline-block;padding:.14rem .55rem;border-radius:999px;font-size:.72rem;background:#1e293b;color:var(--muted)}
+.badge.on{background:#14532d;color:#86efac}.badge.off{background:#334155;color:#cbd5e1}
+.badge.warn{background:#78350f;color:#fde68a}
+.toast{position:fixed;bottom:1.4rem;left:1.4rem;background:#0f172a;border:1px solid #334155;border-radius:10px;padding:.75rem 1.1rem;box-shadow:0 12px 30px #0008;z-index:99;max-width:420px;display:none}
+.toast.ok{border-color:#166534}.toast.err{border-color:#7f1d1d}
+.drop{border:2px dashed #334155;border-radius:12px;padding:2rem;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:var(--blue2);background:#0c4a6e33}
+.hidden{display:none!important}
+code{background:#1e293b;padding:.1rem .35rem;border-radius:5px;font-size:.82em;dir:ltr;display:inline-block}
+hr{border:0;border-top:1px solid var(--border);margin:1.3rem 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem}
+@media(max-width:900px){.two{grid-template-columns:1fr}.app{flex-direction:column}.side{width:100%;border-left:0;border-bottom:1px solid var(--border)}.main{padding:1rem}}
+</style></head><body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">WooHost ☁️ cPanel<small>هاست ووکامرس روی Cloudflare</small></div>
+    <div><div class="section-title">سایت‌ها</div><div class="site-list">
+      <div class="site-item active"><span class="dot on"></span><span style="flex:1">فروشگاهیسا</span><span class="badge">php83</span></div>
+      <div class="site-item"><span class="dot"></span><span style="flex:1">دمو ووکامرس</span><span class="badge">php84</span></div>
+    </div><button class="btn sm" style="width:100%;margin-top:.55rem">+ سایت جدید</button></div>
+    <nav class="nav">
+      <button class="active">🏠 نمای کلی</button><button>📦 آپلود سورس</button>
+      <button>📁 مدیریت فایل‌ها</button><button>🗄️ دیتابیس</button>
+      <button>⌨️WP-CLI و لاگ‌ها</button><button>💾 بکاپ‌ها</button>
+      <button>🌐 دامنه و ساب‌دامنه</button><button>✉️ ایمیل و SMTP</button>
+      <button>⚙️ تنظیمات</button><button>📊 پلتفرم و راهنما</button>
+    </nav>
+    <div class="side-foot">پیش‌نمایش ایستا · Workers + Containers + R2</div>
+  </aside>
+  <main class="main">
+    <div class="top"><div><h1>نمای کلی</h1><div class="sub">فروشگاهیسا · https://woohost.example.workers.dev/s/sisa/</div></div>
+      <div class="row" style="margin:0"><button class="btn sec sm">🔑 وردپرس ادمین</button><button class="btn sm">↗ باز کردن فروشگاه</button></div></div>
+    <div class="grid">
+      <div class="card"><div class="k">وضعیت کانتینر</div><div class="v"><span class="badge on">در حال اجرا</span></div></div>
+      <div class="card"><div class="k">WordPress / WooCommerce</div><div class="v" style="font-size:1.05rem">6.9 / 10.3</div></div>
+      <div class="card"><div class="k">PHP / نسخه انتخابی</div><div class="v" style="font-size:1.05rem">8.3.14 <span class="badge">php83</span></div></div>
+      <div class="card"><div class="k">دیتابیس / فضای کل</div><div class="v" style="font-size:1.05rem">2.4 MB / 86 MB</div></div>
+    </div>
+    <div class="panel"><h2>دستورات سریع</h2><div class="row">
+      <button class="btn">▶ بیدار کردن</button><button class="btn sec">⏸ خواباندن + اسنپ‌شات</button>
+      <button class="btn sec">💾 اسنپ‌شات</button><button class="btn sec">☁️ بکاپ در R2</button>
+      <button class="btn sec">📦 آپلود سورس</button><button class="btn sec">⌨️ WP-CLI</button>
+      <button class="btn sec">🔧 حالت تعمیرات</button></div></div>
+    <div class="panel"><h2>مهاجرت از MySQL و حالت رایگان</h2><div class="row">
+      <button class="btn sec">🔄 ایمپورت دامپ MySQL (تبدیل خودکار)</button>
+      <button class="btn sec">🔁 جایگزینی آدرس قدیمی/جدید</button>
+      <button class="btn sec">☁️ بدون اشتراک: Worker رایگان + Tunnel</button></div>
+      <p class="sub">دامپ mysqldump/phpMyAdmin مستقیم به SQLite تبدیل و وارد می‌شود؛ در حالت رایگان اجرای PHP روی origin رایگان شماست و Worker روی پلن Free کلادفلر می‌ماند.</p></div>
+    <div class="two">
+      <div class="panel"><h2>دسترسی‌ها</h2>
+        <label>آدرس فروشگاه (پیش‌نمایش)</label><input readonly dir="ltr" value="https://woohost.example.workers.dev/s/sisa/">
+        <label>پنل ادمین وردپرس</label><input readonly dir="ltr" value="https://woohost.example.workers.dev/s/sisa/wp-admin/">
+        <label>نام کاربری ادمین</label><input readonly dir="ltr" value="admin">
+        <label>رمز عبور ادمین وردپرس</label><input type="password" readonly dir="ltr" value="woohost-demo-pass"></div>
+      <div class="panel"><h2>مشخصات میزبانی</h2><table><tbody>
+        <tr><th>سایز کانتینر</th><td>standard-1</td></tr>
+        <tr><th>نسخه PHP</th><td>php83</td></tr>
+        <tr><th>پایگاه داده</th><td>SQLite (فایل)</td></tr>
+        <tr><th>بکاپ خودکار R2</th><td>فعال</td></tr>
+        <tr><th>آخرین اسنپ‌شات</th><td>۱۴۰۵/۱۰/۰۹ ۱۸:۳۲</td></tr>
+        <tr><th>دامنه اختصاصی</th><td>۱ عدد</td></tr>
+        <tr><th>ساب‌دامنه</th><td>۱ عدد</td></tr>
+        <tr><th>حالت تعمیرات</th><td>غیرفعال</td></tr>
+      </tbody></table></div>
+    </div>
+  </main>
+</div></body></html>

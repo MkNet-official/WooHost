@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local development (`npm run dev`):
+PANEL_TOKEN=change-this-strong-password
