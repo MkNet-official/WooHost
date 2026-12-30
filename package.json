@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "deploy": "wrangler deploy",
-    "deploy:free": "wrangler deploy --config wrangler.free.jsonc",
-    "deploy:containers": "wrangler deploy",
+    "deploy:free": "wrangler deploy",
+    "deploy:containers": "wrangler deploy --config wrangler.containers.jsonc",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

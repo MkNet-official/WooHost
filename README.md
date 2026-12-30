@@ -128,12 +128,12 @@ npx wrangler secret put PANEL_TOKEN        # رمز ورود به cPanel شما
 npx wrangler secret put ORIGIN_URL         # https://…trycloudflare.com یا https://origin.example.com
 npx wrangler secret put ORIGIN_TOKEN       # همان توکن origin/.env
 npx wrangler r2 bucket create woohost-backups || true
-npx wrangler deploy --config wrangler.free.jsonc
+npx wrangler deploy            # wrangler.jsonc = حالت رایگان (پیش‌فرض)
 ```
 
 ### ۵) اتصال GitHub → Cloudflare برای دیپلوی خودکار
-- **GitHub Actions (پیشنهادی):** در ریپو `Settings → Secrets and variables → Actions` دو Secret بسازید: `CLOUDFLARE_API_TOKEN` (دسترسی Workers Scripts:Edit و R2:Edit؛ برای حالت Containers هم Workers Containers:Edit و Account Settings:Read) و `CLOUDFLARE_ACCOUNT_ID`. فایل `.github/workflows/deploy.yml` به‌صورت پیش‌فرض حالت **رایگان** (`wrangler.free.jsonc`) را دیپلوی می‌کند؛ برای حالت Containers یک **Variable** به نام `WOOHOST_DEPLOY_MODE` با مقدار `containers` بسازید.
-- **Workers Builds (اختیاری):** در داشبورد `Workers & Pages → woohost-free → Settings → Builds → Connect` ریپو را وصل کنید؛ Build command: `npm ci` و Deploy command: `npx wrangler deploy --config wrangler.free.jsonc`.
+- **GitHub Actions (پیشنهادی):** در ریپو `Settings → Secrets and variables → Actions` دو Secret بسازید: `CLOUDFLARE_API_TOKEN` (دسترسی Workers Scripts:Edit و R2:Edit؛ برای حالت Containers هم Workers Containers:Edit و Account Settings:Read) و `CLOUDFLARE_ACCOUNT_ID`. فایل `.github/workflows/deploy.yml` به‌صورت پیش‌فرض حالت **رایگان** (`wrangler.jsonc`) را دیپلوی می‌کند؛ برای حالت Containers یک **Variable** به نام `WOOHOST_DEPLOY_MODE` با مقدار `containers` بسازید.
+- **Workers Builds (اختیاری):** در داشبورد `Workers & Pages → woohost-free → Settings → Builds → Connect` ریپو را وصل کنید؛ Build command: `npm ci` و Deploy command: `npx wrangler deploy` (همان دستور پیش‌فرض؛ از Containers صرف‌نظر می‌کند).
 
 ### ۶) پنل شما آماده است
 ```
@@ -150,7 +150,7 @@ https://woohost-free.<YOUR_SUBDOMAIN>.workers.dev/
 npm install
 npx wrangler login
 npx wrangler secret put PANEL_TOKEN
-npx wrangler deploy            # wrangler.jsonc: ایمیج‌های PHP و اسنپ‌شات کانتینر
+npx wrangler deploy --config wrangler.containers.jsonc
 ```
 در این حالت هر سایت یک کانتینر ایزوله روی خود Cloudflare است، بین درخواست‌ها می‌خوابد و با اسنپ‌شات برمی‌گردد؛ تغییر نسخه PHP از پنل هم ممکن است.
 
@@ -159,14 +159,14 @@ npx wrangler deploy            # wrangler.jsonc: ایمیج‌های PHP و اس
 
 | علت | راه‌حل |
 |---|---|
-| حساب روی پلن **Free** است و Containers فقط روی **Workers Paid** در دسترس است | یا به Workers Paid ارتقا دهید و Containers را در حساب فعال کنید، یا از **حالت رایگان** (`wrangler.free.jsonc`) استفاده کنید |
-| Workers Builds از توکن داخلی CI خود استفاده می‌کند که مجوز Containers ندارد | Deploy command را در تنظیمات Workers Builds به `npx wrangler deploy --config wrangler.free.jsonc` تغییر دهید، یا دیپلوی Containers را با توکن خودتان از GitHub Actions یا به‌صورت محلی انجام دهید |
+| حساب روی پلن **Free** است و Containers فقط روی **Workers Paid** در دسترس است | یا به Workers Paid ارتقا دهید و Containers را در حساب فعال کنید، یا از **حالت رایگان** (پیش‌فرض: `wrangler.jsonc`) استفاده کنید |
+| Workers Builds از توکن داخلی CI خود استفاده می‌کند که مجوز Containers ندارد | از حالت رایگان (`npx wrangler deploy`) استفاده کنید، یا Containers را با توکن خودتان از GitHub Actions / محل دیپلوی کنید |
 | توکن API scopes لازم را ندارد | علاوه بر `Workers Scripts:Edit` و `R2:Edit`، مجوزهای `Workers Containers:Edit`، `Durable Objects:Edit` و `Account Settings:Read` را به توکن بدهید |
 
 برای دیپلوی رایگان در **Workers Builds**:
 `Workers & Pages → woohost → Settings → Builds → Edit configuration`، سپس:
 - Build command: `npm ci`
-- Deploy command: `npx wrangler deploy --config wrangler.free.jsonc`
+- Deploy command: `npx wrangler deploy`
 
 و Secretهای `PANEL_TOKEN`، `ORIGIN_URL` و `ORIGIN_TOKEN` را در همان Worker ست کنید (طبق بخش حالت رایگان بالا). برای دیدن جزئیات دقیق خطا در حالت Containers می‌توانید `WRANGLER_LOG=debug` را به محیط دیپلوی اضافه کنید.
 
@@ -209,8 +209,8 @@ docker/nginx.conf / php.ini       پیکربندی وب‌سرور و PHP
 docker/proxy-fix.php              تصحیح HTTPS و مسیر /s/<siteId> و دامنه اختصاصی
 docker/mu-plugins/                SMTP و حالت تعمیرات
 origin/docker-compose.yml         بالا آوردن origin رایگان روی سیستم خودتان
-wrangler.free.jsonc               کانفیگ Worker روی پلن Free (بدون Containers)
-wrangler.jsonc                    کانفیگ حالت Containers (پولی)
+wrangler.jsonc                    کانفیگ پیش‌فرض Worker روی پلن Free (بدون Containers)
+wrangler.containers.jsonc         کانفیگ حالت Containers (پولی)
 src/index.ts                      روتر Worker + scheduled() ‏(WP-Cron و بکاپ R2)
 src/site.ts                       DO هر سایت: اجرا/بکاپ/فایل/دیتابیس/WP-CLI (هر دو حالت)
 src/registry.ts                   DO مرکزی SQLite + Audit Log
