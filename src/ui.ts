@@ -697,7 +697,7 @@ async function renderPlatform(c){
         '<li>روی سیستم origin: <code>cd origin</code> سپس <code>cp .env.example .env</code> و یک <code>ORIGIN_TOKEN</code> طولانی و تصادفی بگذارید؛ بعد <code>docker compose up -d --build</code>.</li>' +
         '<li>تونل را باز کنید: <code>cloudflared tunnel --url http://localhost:8080</code> و آدرس <code>https://…trycloudflare.com</code> را بردارید (تونل باید همیشه روشن بماند).</li>' +
         '<li>در Cloudflare برای Worker این Secretها را ست کنید: <code>PANEL_TOKEN</code>، <code>ORIGIN_URL</code> (آدرس تونل) و <code>ORIGIN_TOKEN</code> (همان توکن origin).</li>' +
-        '<li>دیپلوی رایگان: <code>npx wrangler deploy --config wrangler.free.jsonc</code> — یا در GitHub متغیر <code>WOOHOST_DEPLOY_MODE=free</code> بگذارید تا Actions همین کانفیگ را دیپلوی کند.</li>' +
+        '<li>دیپلوی رایگان (پیش‌فرض): <code>npx wrangler deploy</code> — کانفیگ <code>wrangler.jsonc</code> بدون Containers است؛ در GitHub Actions هم به‌صورت پیش‌فرض رایگان دیپلوی می‌شود.</li>' +
         '<li>برای امنیت بیشتر می‌توانید روی هاستِ تونل یک Cloudflare Access Service Token بسازید و <code>ORIGIN_ACCESS_CLIENT_ID</code> و <code>ORIGIN_ACCESS_CLIENT_SECRET</code> را هم اضافه کنید.</li>' +
         '<li>هر <code>ORIGIN_URL</code> یعنی یک نصب وردپرس روی آن origin؛ برای چند فروشگاه کاملاً جدا، برای هر فروشگاه یک origin جدا اجرا کنید یا از حالت Containers (پولی) استفاده کنید.</li>' +
       '</ol></div>' +

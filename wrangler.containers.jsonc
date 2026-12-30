@@ -1,0 +1,58 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Paid Workers Containers edition (Workers Paid + Containers entitlement required).
+  // Deploy explicitly with: npx wrangler deploy --config wrangler.containers.jsonc
+  "name": "woohost",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-30",
+
+  "containers": [
+    {
+      "class_name": "WooSite",
+      "scheduling_policy": "durable_object",
+      "images": {
+        "php82": { "dockerfile": "./Dockerfile", "build_vars": { "PHP_VERSION": "8.2" } },
+        "php83": { "dockerfile": "./Dockerfile", "build_vars": { "PHP_VERSION": "8.3" } },
+        "php84": { "dockerfile": "./Dockerfile", "build_vars": { "PHP_VERSION": "8.4" } }
+      }
+    }
+  ],
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "SITE", "class_name": "WooSite" },
+      { "name": "REGISTRY", "class_name": "Registry" },
+      { "name": "LOGIN_GUARD", "class_name": "LoginGuard" }
+    ]
+  },
+
+  "exports": {
+    "WooSite": { "type": "durable-object", "storage": "sqlite" },
+    "Registry": { "type": "durable-object", "storage": "sqlite" },
+    "LoginGuard": { "type": "durable-object", "storage": "sqlite" }
+  },
+
+  // Off-site backups (created automatically on first `wrangler deploy`).
+  "r2_buckets": [
+    { "binding": "BACKUPS", "bucket_name": "woohost-backups" }
+  ],
+
+  // */5 * * * *  -> WP-Cron for active sites
+  // 0 3 * * *    -> Daily off-site backup to R2
+  "triggers": {
+    "crons": ["*/5 * * * *", "0 3 * * *"]
+  },
+
+  "vars": {
+    "INSTANCE_TYPE": "standard-1",
+    "IDLE_MS": "300000",
+    "MAX_SITES": "20",
+    "MAX_BACKUPS_PER_SITE": "30",
+    "AUTO_BACKUP": "true",
+    "ROOT_DOMAIN": ""
+  }
+
+  // Secrets (set with `npx wrangler secret put <NAME>`):
+  //   PANEL_TOKEN   — required, password for the cPanel dashboard
+  // Optional: attach a custom domain / wildcard subdomain in the dashboard.
+}
