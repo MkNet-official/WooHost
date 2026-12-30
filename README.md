@@ -132,7 +132,7 @@ npx wrangler deploy --config wrangler.free.jsonc
 ```
 
 ### ۵) اتصال GitHub → Cloudflare برای دیپلوی خودکار
-- **GitHub Actions (پیشنهادی):** در ریپو `Settings → Secrets and variables → Actions` دو Secret بسازید: `CLOUDFLARE_API_TOKEN` (دسترسی Workers Scripts:Edit و R2:Edit) و `CLOUDFLARE_ACCOUNT_ID`، و یک **Variable** به نام `WOOHOST_DEPLOY_MODE` با مقدار `free`. از این به بعد با هر push به `main`، فایل `.github/workflows/deploy.yml` نسخهٔ رایگان را دیپلوی می‌کند.
+- **GitHub Actions (پیشنهادی):** در ریپو `Settings → Secrets and variables → Actions` دو Secret بسازید: `CLOUDFLARE_API_TOKEN` (دسترسی Workers Scripts:Edit و R2:Edit؛ برای حالت Containers هم Workers Containers:Edit و Account Settings:Read) و `CLOUDFLARE_ACCOUNT_ID`. فایل `.github/workflows/deploy.yml` به‌صورت پیش‌فرض حالت **رایگان** (`wrangler.free.jsonc`) را دیپلوی می‌کند؛ برای حالت Containers یک **Variable** به نام `WOOHOST_DEPLOY_MODE` با مقدار `containers` بسازید.
 - **Workers Builds (اختیاری):** در داشبورد `Workers & Pages → woohost-free → Settings → Builds → Connect` ریپو را وصل کنید؛ Build command: `npm ci` و Deploy command: `npx wrangler deploy --config wrangler.free.jsonc`.
 
 ### ۶) پنل شما آماده است
@@ -153,6 +153,22 @@ npx wrangler secret put PANEL_TOKEN
 npx wrangler deploy            # wrangler.jsonc: ایمیج‌های PHP و اسنپ‌شات کانتینر
 ```
 در این حالت هر سایت یک کانتینر ایزوله روی خود Cloudflare است، بین درخواست‌ها می‌خوابد و با اسنپ‌شات برمی‌گردد؛ تغییر نسخه PHP از پنل هم ممکن است.
+
+### عیب‌یابی: خطای `A request to the Cloudflare API (/accounts/.../containers/me) failed`
+اگر ساخت ایمیج‌های Docker کاملاً موفق بود و دیپلوی دقیقاً در انتها روی این اندپوینت شکست خورد، مشکل از کد یا Dockerfile **نیست**، بلکه از «بررسی مجوز Containers» حساب/توکن کلادفلر است (wrangler کد وضعیت HTTP را در این پیام چاپ نمی‌کند):
+
+| علت | راه‌حل |
+|---|---|
+| حساب روی پلن **Free** است و Containers فقط روی **Workers Paid** در دسترس است | یا به Workers Paid ارتقا دهید و Containers را در حساب فعال کنید، یا از **حالت رایگان** (`wrangler.free.jsonc`) استفاده کنید |
+| Workers Builds از توکن داخلی CI خود استفاده می‌کند که مجوز Containers ندارد | Deploy command را در تنظیمات Workers Builds به `npx wrangler deploy --config wrangler.free.jsonc` تغییر دهید، یا دیپلوی Containers را با توکن خودتان از GitHub Actions یا به‌صورت محلی انجام دهید |
+| توکن API scopes لازم را ندارد | علاوه بر `Workers Scripts:Edit` و `R2:Edit`، مجوزهای `Workers Containers:Edit`، `Durable Objects:Edit` و `Account Settings:Read` را به توکن بدهید |
+
+برای دیپلوی رایگان در **Workers Builds**:
+`Workers & Pages → woohost → Settings → Builds → Edit configuration`، سپس:
+- Build command: `npm ci`
+- Deploy command: `npx wrangler deploy --config wrangler.free.jsonc`
+
+و Secretهای `PANEL_TOKEN`، `ORIGIN_URL` و `ORIGIN_TOKEN` را در همان Worker ست کنید (طبق بخش حالت رایگان بالا). برای دیدن جزئیات دقیق خطا در حالت Containers می‌توانید `WRANGLER_LOG=debug` را به محیط دیپلوی اضافه کنید.
 
 ---
 

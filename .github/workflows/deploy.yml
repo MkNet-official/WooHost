@@ -14,6 +14,10 @@ jobs:
     name: Deploy WooHost Worker
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      # 'free' (default) = Worker on Free plan + free origin via Cloudflare Tunnel.
+      # 'containers'     = Workers Paid + Containers (requires the Containers entitlement).
+      DEPLOY_MODE: ${{ vars.WOOHOST_DEPLOY_MODE || 'free' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,7 +34,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Verify Docker is available
+      - name: Verify Docker is available (Containers mode only)
+        if: env.DEPLOY_MODE == 'containers'
         run: docker info >/dev/null && echo "Docker daemon ready"
 
       - name: Ensure R2 backup bucket exists
@@ -39,8 +44,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
-      - name: Deploy Worker + Container images
-        run: npx wrangler deploy
+      - name: Deploy Worker
+        run: |
+          if [ "$DEPLOY_MODE" = "containers" ]; then
+            echo "::notice::Deploying Containers mode (requires Workers Paid + Containers enabled)"
+            npx wrangler deploy
+          else
+            echo "::notice::Deploying Free mode (wrangler.free.jsonc + origin tunnel)"
+            npx wrangler deploy --config wrangler.free.jsonc
+          fi
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # In Containers mode, debug logging exposes the HTTP status/body of the
+          # /accounts/<id>/containers/me entitlement probe when it fails.
+          WRANGLER_LOG: ${{ env.DEPLOY_MODE == 'containers' && 'debug' || '' }}
