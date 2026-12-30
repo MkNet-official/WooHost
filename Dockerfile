@@ -7,6 +7,9 @@ FROM php:${PHP_VERSION}-fpm-bookworm
 ENV DEBIAN_FRONTEND=noninteractive
 
 # --- System packages + PHP extensions ---------------------------------------
+# pdo_sqlite and sqlite3 are compiled into the official php:* image by default
+# (config0.m4 / --with-sqlite3=/usr), so they must NOT be passed to
+# docker-php-ext-install (that runs phpize, which requires config.m4).
 RUN apt-get update && apt-get install -y --no-install-recommends \
         nginx \
         libsqlite3-dev \
@@ -17,12 +20,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libfreetype6-dev \
         libicu-dev \
         libonig-dev \
+        libmagickwand-dev \
+        pkg-config \
         unzip zip rsync \
         sqlite3 \
         curl \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j"$(nproc)" \
-        pdo_sqlite sqlite3 mysqli gd intl mbstring xml zip bcmath exif sockets pcntl opcache \
+        mysqli gd intl mbstring xml zip bcmath exif sockets pcntl opcache \
     && pecl install imagick \
     && docker-php-ext-enable imagick \
     && apt-get clean \
