@@ -1,0 +1,19 @@
+services:
+  woohost-origin:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: woohost-origin
+    environment:
+      ORIGIN_TOKEN: ${ORIGIN_TOKEN:?Set ORIGIN_TOKEN in origin/.env}
+      ADMIN_PASS: ${ADMIN_PASS:-change-this-wp-password}
+    ports:
+      - "8080:80"
+    volumes:
+      # Initialised with the image's WordPress/WooCommerce plugins on first run.
+      # Off-site backups are stored in Cloudflare R2 by the Worker.
+      - woohost-data:/var/www/html/wp-content
+    restart: unless-stopped
+
+volumes:
+  woohost-data:

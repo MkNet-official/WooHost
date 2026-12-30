@@ -1,0 +1,40 @@
+name: Validate
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - name: Check shell scripts
+        run: for f in docker/*.sh; do bash -n "$f"; done
+      - name: Lint PHP files (if PHP is available)
+        run: |
+          if command -v php >/dev/null 2>&1; then
+            php -l docker/agent.php
+            php -l docker/mysql2sqlite.php
+            php -l docker/proxy-fix.php
+            php -l docker/mu-plugins/woohost-smtp.php
+            php -l docker/mu-plugins/woohost-maintenance.php
+          else
+            echo "PHP not available; skipping PHP lint"
+          fi
+      - name: Check panel JavaScript syntax
+        run: |
+          node -e "
+            const fs = require('fs');
+            const s = fs.readFileSync('src/ui.ts','utf8');
+            const js = s.match(/<script>([\s\S]*)<\/script>/)[1];
+            new Function(js);
+            console.log('Panel JS OK');
+          "

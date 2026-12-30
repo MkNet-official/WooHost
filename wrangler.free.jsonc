@@ -1,0 +1,48 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Workers FREE edition: no Containers, no paid plan required.
+  // The cPanel Worker runs on Cloudflare Free and forwards PHP/WooCommerce
+  // execution to a free origin (your PC / Termux / Oracle Always-Free / Render)
+  // through Cloudflare Tunnel + the token-protected agent in docker/agent.php.
+  "name": "woohost-free",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-30",
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "SITE", "class_name": "WooSite" },
+      { "name": "REGISTRY", "class_name": "Registry" },
+      { "name": "LOGIN_GUARD", "class_name": "LoginGuard" }
+    ]
+  },
+
+  "exports": {
+    "WooSite": { "type": "durable-object", "storage": "sqlite" },
+    "Registry": { "type": "durable-object", "storage": "sqlite" },
+    "LoginGuard": { "type": "durable-object", "storage": "sqlite" }
+  },
+
+  "r2_buckets": [
+    { "binding": "BACKUPS", "bucket_name": "woohost-backups" }
+  ],
+
+  "triggers": {
+    "crons": ["*/5 * * * *", "0 3 * * *"]
+  },
+
+  "vars": {
+    "ORIGIN_MODE": "true",
+    "MAX_SITES": "1",
+    "MAX_BACKUPS_PER_SITE": "10",
+    "AUTO_BACKUP": "true",
+    "ROOT_DOMAIN": ""
+  }
+
+  // Secrets (all free):
+  //   npx wrangler secret put PANEL_TOKEN
+  //   npx wrangler secret put ORIGIN_URL   (https://...trycloudflare.com)
+  //   npx wrangler secret put ORIGIN_TOKEN (same as origin/.env)
+  // Optional Cloudflare Access service token (protects origin from direct access):
+  //   npx wrangler secret put ORIGIN_ACCESS_CLIENT_ID
+  //   npx wrangler secret put ORIGIN_ACCESS_CLIENT_SECRET
+}
